@@ -15,9 +15,13 @@ export const onGet: RequestHandler = async ({ cacheControl }) => {
 };
 
 export default component$(() => {
-  const { current } = useTheme();
+  const { current, ready } = useTheme();
   const activeTheme = themes.find((t) => t.id === current.value);
   const layout = activeTheme?.layout || "classic";
+
+  if (!ready.value) {
+    return <div class="min-h-screen bg-t-bg-page" />;
+  }
 
   return (
     <>

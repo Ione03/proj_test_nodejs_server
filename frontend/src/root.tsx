@@ -15,10 +15,18 @@ export default component$(() => {
       <head>
         <meta charset="utf-8" />
         <link rel="manifest" href="/manifest.json" />
+        <script dangerouslySetInnerHTML={`
+          (function(){
+            try {
+              var t = localStorage.getItem('theme');
+              if (t) document.documentElement.setAttribute('data-theme', t);
+            } catch(e) {}
+          })();
+        `} />
         <RouterHead />
         <ServiceWorkerRegister />
       </head>
-      <body lang="en" class="bg-t-bg-page text-t-text-primary antialiased transition-colors duration-200">
+      <body lang="en" class="bg-t-bg-page text-t-text-primary antialiased">
         <ThemeProvider>
           <RouterOutlet />
         </ThemeProvider>
