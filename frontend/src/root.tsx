@@ -5,6 +5,7 @@ import {
   ServiceWorkerRegister,
 } from "@builder.io/qwik-city";
 import { RouterHead } from "./components/router-head/router-head";
+import { ThemeProvider } from "./lib/theme-context";
 
 import "./global.css";
 
@@ -17,8 +18,10 @@ export default component$(() => {
         <RouterHead />
         <ServiceWorkerRegister />
       </head>
-      <body lang="en" class="bg-gray-50 text-gray-900 antialiased">
-        <RouterOutlet />
+      <body lang="en" class="bg-t-bg-page text-t-text-primary antialiased transition-colors duration-200">
+        <ThemeProvider>
+          <RouterOutlet />
+        </ThemeProvider>
       </body>
     </QwikCityProvider>
   );

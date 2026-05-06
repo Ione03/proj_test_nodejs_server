@@ -93,7 +93,7 @@ export default component$(() => {
         <div
           class={[
             "fixed top-4 right-4 z-50 px-5 py-3 rounded-lg shadow-lg text-white text-sm font-medium transition-all",
-            messageType.value === "success" ? "bg-green-500" : "bg-red-500",
+            messageType.value === "success" ? "bg-t-success" : "bg-t-danger",
           ]}
         >
           {message.value}
@@ -103,10 +103,10 @@ export default component$(() => {
       {/* Upload area */}
       <div
         class={[
-          "border-2 border-dashed rounded-xl p-10 text-center transition-colors cursor-pointer",
+          "border-2 border-dashed rounded-xl p-10 text-center transition-colors duration-200 cursor-pointer",
           dragOver.value
-            ? "border-indigo-500 bg-indigo-50"
-            : "border-gray-300 bg-white hover:border-indigo-400 hover:bg-gray-50",
+            ? "border-t-drop-border bg-t-drop-bg"
+            : "border-t-border bg-t-bg-surface hover:border-t-accent hover:bg-t-bg-surface-hover",
         ]}
         preventdefault:dragover
         preventdefault:drop
@@ -126,7 +126,7 @@ export default component$(() => {
       >
         <div class="flex flex-col items-center gap-3">
           <svg
-            class="w-12 h-12 text-gray-400"
+            class="w-12 h-12 text-t-icon"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -138,12 +138,12 @@ export default component$(() => {
               d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
             />
           </svg>
-          <p class="text-gray-600 font-medium">
+          <p class="text-t-text-secondary font-medium">
             {uploading.value
               ? "Uploading..."
               : "Drag & drop a file here, or click to browse"}
           </p>
-          <label class="mt-2 inline-flex items-center px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer shadow-sm">
+          <label class="mt-2 inline-flex items-center px-5 py-2.5 bg-t-accent text-white text-sm font-medium rounded-lg hover:bg-t-accent-hover transition-colors duration-200 cursor-pointer shadow-sm">
             <input
               type="file"
               class="hidden"
@@ -155,32 +155,32 @@ export default component$(() => {
             />
             Choose File
           </label>
-          <p class="text-xs text-gray-400">Max file size: 10 MB</p>
+          <p class="text-xs text-t-text-muted">Max file size: 10 MB</p>
         </div>
       </div>
 
       {/* File list */}
       <div>
-        <h2 class="text-lg font-semibold text-gray-800 mb-4">
+        <h2 class="text-lg font-semibold text-t-text-primary mb-4">
           Uploaded Files ({files.value.length})
         </h2>
 
         {files.value.length === 0 ? (
-          <div class="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-400">
+          <div class="bg-t-bg-surface rounded-lg border border-t-border p-8 text-center text-t-text-muted transition-colors duration-200">
             No files uploaded yet
           </div>
         ) : (
-          <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
+          <div class="bg-t-bg-surface rounded-lg border border-t-border divide-y divide-t-border-light transition-colors duration-200">
             {files.value.map((f) => (
               <div
                 key={f.id}
-                class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors"
+                class="flex items-center justify-between px-5 py-4 hover:bg-t-bg-surface-hover transition-colors duration-200"
               >
                 <div class="flex-1 min-w-0">
-                  <p class="text-sm font-medium text-gray-900 truncate">
+                  <p class="text-sm font-medium text-t-text-primary truncate">
                     {f.original_name}
                   </p>
-                  <p class="text-xs text-gray-400 mt-0.5">
+                  <p class="text-xs text-t-text-muted mt-0.5">
                     {formatSize(f.file_size)} &middot; {f.content_type} &middot;{" "}
                     {new Date(f.uploaded_at).toLocaleString()}
                   </p>
@@ -190,13 +190,13 @@ export default component$(() => {
                     href={f.file}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 rounded-md hover:bg-indigo-100 transition-colors"
+                    class="px-3 py-1.5 text-xs font-medium text-t-accent-text bg-t-accent-light rounded-md hover:bg-t-accent-light-hover transition-colors duration-200"
                   >
                     Download
                   </a>
                   <button
                     onClick$={() => deleteFile(f.id, f.original_name)}
-                    class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-md hover:bg-red-100 transition-colors"
+                    class="px-3 py-1.5 text-xs font-medium text-t-danger bg-t-danger-light rounded-md hover:bg-t-danger-light-hover transition-colors duration-200"
                   >
                     Delete
                   </button>
