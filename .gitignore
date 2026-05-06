@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+*.py[cod]
+*.so
+.env
+db.sqlite3
+media/
+staticfiles/
+venv/
+.venv/
+dist/
+server/
+tmp/
+*.egg-info/
+.DS_Store

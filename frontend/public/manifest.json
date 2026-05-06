@@ -1,0 +1,8 @@
+{
+  "name": "Test Upload App",
+  "short_name": "Upload App",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fff",
+  "description": "Test file upload with Qwik + Django REST API"
+}
