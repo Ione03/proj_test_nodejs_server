@@ -1,6 +1,11 @@
 import { component$, Slot } from "@builder.io/qwik";
 import type { RequestHandler } from "@builder.io/qwik-city";
-import { ThemeSwitcher } from "~/components/theme-switcher/theme-switcher";
+import { useTheme } from "~/lib/theme-context";
+import { themes } from "~/lib/themes";
+import { ClassicTemplate } from "~/components/templates/classic-template";
+import { SidebarTemplate } from "~/components/templates/sidebar-template";
+import { DashboardTemplate } from "~/components/templates/dashboard-template";
+import { MinimalTemplate } from "~/components/templates/minimal-template";
 
 export const onGet: RequestHandler = async ({ cacheControl }) => {
   cacheControl({
@@ -10,31 +15,33 @@ export const onGet: RequestHandler = async ({ cacheControl }) => {
 };
 
 export default component$(() => {
+  const { current } = useTheme();
+  const activeTheme = themes.find((t) => t.id === current.value);
+  const layout = activeTheme?.layout || "classic";
+
   return (
-    <div class="min-h-screen bg-t-bg-page transition-colors duration-200">
-      <header class="bg-t-bg-header shadow-sm border-b border-t-border transition-colors duration-200">
-        <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div>
-            <h1 class="text-xl font-bold text-t-accent">
-              Test Upload App
-            </h1>
-            <p class="text-sm text-t-text-secondary mt-1">
-              Qwik + Tailwind &middot; Django REST API
-            </p>
-          </div>
-          <ThemeSwitcher />
-        </div>
-      </header>
-
-      <main class="max-w-4xl mx-auto px-4 py-8">
-        <Slot />
-      </main>
-
-      <footer class="border-t border-t-border mt-12 transition-colors duration-200">
-        <div class="max-w-4xl mx-auto px-4 py-4 text-center text-sm text-t-text-muted">
-          Test Upload Project &copy; {new Date().getFullYear()}
-        </div>
-      </footer>
-    </div>
+    <>
+      {layout === "classic" && (
+        <ClassicTemplate>
+          <Slot />
+        </ClassicTemplate>
+      )}
+      {layout === "sidebar" && (
+        <SidebarTemplate>
+          <Slot />
+        </SidebarTemplate>
+      )}
+      {layout === "dashboard" && (
+        <DashboardTemplate>
+          <Slot q:slot="upload" />
+          <Slot q:slot="files" />
+        </DashboardTemplate>
+      )}
+      {layout === "minimal" && (
+        <MinimalTemplate>
+          <Slot />
+        </MinimalTemplate>
+      )}
+    </>
   );
 });

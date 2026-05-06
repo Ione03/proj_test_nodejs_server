@@ -34,7 +34,7 @@ export const ThemeSwitcher = component$(() => {
       </button>
 
       {open.value && (
-        <div class="absolute right-0 mt-2 w-44 rounded-lg shadow-lg border theme-dropdown z-50">
+        <div class="absolute right-0 mt-2 w-64 rounded-lg shadow-lg border theme-dropdown z-50">
           {themes.map((theme) => (
             <button
               key={theme.id}
@@ -48,7 +48,10 @@ export const ThemeSwitcher = component$(() => {
               ]}
             >
               <span class="text-lg">{theme.icon}</span>
-              <span class="font-medium">{theme.name}</span>
+              <div class="flex-1 text-left">
+                <span class="font-medium block">{theme.name}</span>
+                <span class="text-xs opacity-60 block">{theme.description}</span>
+              </div>
               {current.value === theme.id && (
                 <svg
                   class="w-4 h-4 ml-auto"

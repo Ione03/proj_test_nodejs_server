@@ -1,18 +1,16 @@
 import { component$, useSignal, useVisibleTask$, $ } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
+import { useTheme } from "~/lib/theme-context";
+import { themes } from "~/lib/themes";
+import type { UploadedFile } from "~/lib/types";
 
 const API_BASE = import.meta.env.PUBLIC_API_URL || "http://localhost:8000/api";
 
-interface UploadedFile {
-  id: number;
-  file: string;
-  original_name: string;
-  file_size: number;
-  content_type: string;
-  uploaded_at: string;
-}
-
 export default component$(() => {
+  const { current } = useTheme();
+  const activeTheme = themes.find((t) => t.id === current.value);
+  const layout = activeTheme?.layout || "classic";
+
   const files = useSignal<UploadedFile[]>([]);
   const uploading = useSignal(false);
   const message = useSignal("");
@@ -86,9 +84,10 @@ export default component$(() => {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
-  return (
-    <div class="space-y-8">
-      {/* Toast message */}
+  // ── Shared UI fragments ──────────────────────────────
+
+  const toastEl = (
+    <>
       {message.value && (
         <div
           class={[
@@ -99,113 +98,113 @@ export default component$(() => {
           {message.value}
         </div>
       )}
+    </>
+  );
 
-      {/* Upload area */}
-      <div
-        class={[
-          "border-2 border-dashed rounded-xl p-10 text-center transition-colors duration-200 cursor-pointer",
-          dragOver.value
-            ? "border-t-drop-border bg-t-drop-bg"
-            : "border-t-border bg-t-bg-surface hover:border-t-accent hover:bg-t-bg-surface-hover",
-        ]}
-        preventdefault:dragover
-        preventdefault:drop
-        onDragOver$={() => {
-          dragOver.value = true;
-        }}
-        onDragLeave$={() => {
-          dragOver.value = false;
-        }}
-        onDrop$={(ev: DragEvent) => {
-          dragOver.value = false;
-          const droppedFiles = ev.dataTransfer?.files;
-          if (droppedFiles && droppedFiles.length > 0) {
-            uploadFile(droppedFiles[0]);
-          }
-        }}
-      >
-        <div class="flex flex-col items-center gap-3">
-          <svg
-            class="w-12 h-12 text-t-icon"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-            />
-          </svg>
-          <p class="text-t-text-secondary font-medium">
-            {uploading.value
-              ? "Uploading..."
-              : "Drag & drop a file here, or click to browse"}
-          </p>
-          <label class="mt-2 inline-flex items-center px-5 py-2.5 bg-t-accent text-white text-sm font-medium rounded-lg hover:bg-t-accent-hover transition-colors duration-200 cursor-pointer shadow-sm">
-            <input
-              type="file"
-              class="hidden"
-              onChange$={(_, target) => {
-                const f = target.files?.[0];
-                if (f) uploadFile(f);
-                target.value = "";
-              }}
-            />
-            Choose File
-          </label>
-          <p class="text-xs text-t-text-muted">Max file size: 10 MB</p>
+  const dropzoneEl = (
+    <div
+      class={[
+        "border-2 border-dashed rounded-xl p-10 text-center transition-colors duration-200 cursor-pointer",
+        dragOver.value
+          ? "border-t-drop-border bg-t-drop-bg"
+          : "border-t-border bg-t-bg-surface hover:border-t-accent hover:bg-t-bg-surface-hover",
+      ]}
+      preventdefault:dragover
+      preventdefault:drop
+      onDragOver$={() => { dragOver.value = true; }}
+      onDragLeave$={() => { dragOver.value = false; }}
+      onDrop$={(ev: DragEvent) => {
+        dragOver.value = false;
+        const droppedFiles = ev.dataTransfer?.files;
+        if (droppedFiles && droppedFiles.length > 0) {
+          uploadFile(droppedFiles[0]);
+        }
+      }}
+    >
+      <div class="flex flex-col items-center gap-3">
+        <svg class="w-12 h-12 text-t-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+        <p class="text-t-text-secondary font-medium">
+          {uploading.value ? "Uploading..." : "Drag & drop a file here, or click to browse"}
+        </p>
+        <label class="mt-2 inline-flex items-center px-5 py-2.5 bg-t-accent text-white text-sm font-medium rounded-lg hover:bg-t-accent-hover transition-colors duration-200 cursor-pointer shadow-sm">
+          <input
+            type="file"
+            class="hidden"
+            onChange$={(_, target) => {
+              const f = target.files?.[0];
+              if (f) uploadFile(f);
+              target.value = "";
+            }}
+          />
+          Choose File
+        </label>
+        <p class="text-xs text-t-text-muted">Max file size: 10 MB</p>
+      </div>
+    </div>
+  );
+
+  const fileListEl = (
+    <div>
+      <h2 class="text-lg font-semibold text-t-text-primary mb-4">
+        Uploaded Files ({files.value.length})
+      </h2>
+      {files.value.length === 0 ? (
+        <div class="bg-t-bg-surface rounded-lg border border-t-border p-8 text-center text-t-text-muted transition-colors duration-200">
+          No files uploaded yet
         </div>
-      </div>
-
-      {/* File list */}
-      <div>
-        <h2 class="text-lg font-semibold text-t-text-primary mb-4">
-          Uploaded Files ({files.value.length})
-        </h2>
-
-        {files.value.length === 0 ? (
-          <div class="bg-t-bg-surface rounded-lg border border-t-border p-8 text-center text-t-text-muted transition-colors duration-200">
-            No files uploaded yet
-          </div>
-        ) : (
-          <div class="bg-t-bg-surface rounded-lg border border-t-border divide-y divide-t-border-light transition-colors duration-200">
-            {files.value.map((f) => (
-              <div
-                key={f.id}
-                class="flex items-center justify-between px-5 py-4 hover:bg-t-bg-surface-hover transition-colors duration-200"
-              >
-                <div class="flex-1 min-w-0">
-                  <p class="text-sm font-medium text-t-text-primary truncate">
-                    {f.original_name}
-                  </p>
-                  <p class="text-xs text-t-text-muted mt-0.5">
-                    {formatSize(f.file_size)} &middot; {f.content_type} &middot;{" "}
-                    {new Date(f.uploaded_at).toLocaleString()}
-                  </p>
-                </div>
-                <div class="flex items-center gap-2 ml-4">
-                  <a
-                    href={f.file}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="px-3 py-1.5 text-xs font-medium text-t-accent-text bg-t-accent-light rounded-md hover:bg-t-accent-light-hover transition-colors duration-200"
-                  >
-                    Download
-                  </a>
-                  <button
-                    onClick$={() => deleteFile(f.id, f.original_name)}
-                    class="px-3 py-1.5 text-xs font-medium text-t-danger bg-t-danger-light rounded-md hover:bg-t-danger-light-hover transition-colors duration-200"
-                  >
-                    Delete
-                  </button>
-                </div>
+      ) : (
+        <div class="bg-t-bg-surface rounded-lg border border-t-border divide-y divide-t-border-light transition-colors duration-200">
+          {files.value.map((f) => (
+            <div key={f.id} class="flex items-center justify-between px-5 py-4 hover:bg-t-bg-surface-hover transition-colors duration-200">
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-t-text-primary truncate">{f.original_name}</p>
+                <p class="text-xs text-t-text-muted mt-0.5">
+                  {formatSize(f.file_size)} &middot; {f.content_type} &middot;{" "}
+                  {new Date(f.uploaded_at).toLocaleString()}
+                </p>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+              <div class="flex items-center gap-2 ml-4">
+                <a
+                  href={f.file}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-3 py-1.5 text-xs font-medium text-t-accent-text bg-t-accent-light rounded-md hover:bg-t-accent-light-hover transition-colors duration-200"
+                >
+                  Download
+                </a>
+                <button
+                  onClick$={() => deleteFile(f.id, f.original_name)}
+                  class="px-3 py-1.5 text-xs font-medium text-t-danger bg-t-danger-light rounded-md hover:bg-t-danger-light-hover transition-colors duration-200"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  // ── Layout-specific rendering ─────────────────────────
+
+  if (layout === "dashboard") {
+    return (
+      <>
+        {toastEl}
+        <div q:slot="upload">{dropzoneEl}</div>
+        <div q:slot="files">{fileListEl}</div>
+      </>
+    );
+  }
+
+  return (
+    <div class="space-y-8">
+      {toastEl}
+      {dropzoneEl}
+      {fileListEl}
     </div>
   );
 });
